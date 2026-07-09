@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public class PedidoController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Pedido guardar(@RequestBody Pedido pedido) {
+    public Pedido guardar(@Valid @RequestBody Pedido pedido) {
         return service.guardar(pedido);
     }
 

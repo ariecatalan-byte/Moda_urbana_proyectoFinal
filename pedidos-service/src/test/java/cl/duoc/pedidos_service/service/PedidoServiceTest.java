@@ -167,4 +167,48 @@ class PedidoServiceTest {
         verify(clienteClient, never()).obtenerCliente(any());
         verify(productoClient, never()).obtenerProducto(any());
     }
+
+    @Test
+    @DisplayName("obtenerDetalle() debe retornar un fallback con el error si clientes-service falla o no responde")
+    void obtenerDetalle_clienteServiceFalla_retornaFallbackSinPropagarError() {
+        // Given
+        Map<String, Object> productoRemoto = Map.of("id", 20L, "nombre", "Polera Oversize");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(pedido));
+        when(clienteClient.obtenerCliente(10L))
+                .thenThrow(new RuntimeException("clientes-service no disponible"));
+        when(productoClient.obtenerProducto(20L)).thenReturn(productoRemoto);
+
+        // When
+        Map<String, Object> resultado = service.obtenerDetalle(1L);
+
+        // Then: la respuesta se arma igual, con un fallback en "cliente" en vez de propagar la falla
+        assertThat(resultado).containsEntry("pedido", pedido);
+        assertThat(resultado).containsEntry("producto", productoRemoto);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> clienteFallback = (Map<String, Object>) resultado.get("cliente");
+        assertThat(clienteFallback).containsKey("error");
+    }
+
+    @Test
+    @DisplayName("obtenerDetalle() debe retornar un fallback con el error si productos-service falla o no responde")
+    void obtenerDetalle_productoServiceFalla_retornaFallbackSinPropagarError() {
+        // Given
+        Map<String, Object> clienteRemoto = Map.of("id", 10L, "nombre", "Camila");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(pedido));
+        when(clienteClient.obtenerCliente(10L)).thenReturn(clienteRemoto);
+        when(productoClient.obtenerProducto(20L))
+                .thenThrow(new RuntimeException("productos-service no disponible"));
+
+        // When
+        Map<String, Object> resultado = service.obtenerDetalle(1L);
+
+        // Then: la respuesta se arma igual, con un fallback en "producto" en vez de propagar la falla
+        assertThat(resultado).containsEntry("pedido", pedido);
+        assertThat(resultado).containsEntry("cliente", clienteRemoto);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> productoFallback = (Map<String, Object>) resultado.get("producto");
+        assertThat(productoFallback).containsKey("error");
+    }
 }

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,7 +54,7 @@ public class InventarioController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Inventario guardar(@RequestBody Inventario inventario) {
+    public Inventario guardar(@Valid @RequestBody Inventario inventario) {
         return service.guardar(inventario);
     }
 
@@ -64,7 +65,7 @@ public class InventarioController {
             @ApiResponse(responseCode = "404", description = "Registro no encontrado", content = @Content)
     })
     public Inventario actualizar(@Parameter(description = "Id del registro") @PathVariable Long id,
-                                 @RequestBody Inventario inventario) {
+                                 @Valid @RequestBody Inventario inventario) {
         inventario.setId(id);
         return service.guardar(inventario);
     }

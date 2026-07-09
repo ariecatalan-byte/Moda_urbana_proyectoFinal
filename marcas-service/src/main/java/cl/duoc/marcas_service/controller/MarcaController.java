@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -52,7 +53,7 @@ public class MarcaController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Marca guardar(@RequestBody Marca marca) {
+    public Marca guardar(@Valid @RequestBody Marca marca) {
         return service.guardar(marca);
     }
 
@@ -63,7 +64,7 @@ public class MarcaController {
             @ApiResponse(responseCode = "404", description = "Marca no encontrada", content = @Content)
     })
     public Marca actualizar(@Parameter(description = "Id de la marca") @PathVariable Long id,
-                            @RequestBody Marca marca) {
+                            @Valid @RequestBody Marca marca) {
         marca.setId(id);
         return service.guardar(marca);
     }

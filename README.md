@@ -2,6 +2,14 @@
 
 Proyecto de e-commerce de moda con arquitectura de microservicios Spring Boot, dockerizado y con Swagger/OpenAPI centralizado en el API Gateway.
 
+
+# Integrantes del equipo
+Deland Cabello
+Ariel Catalan
+Josefa Sanchez
+Vinc Gonzalez
+
+
 ## Microservicios
 
 | Servicio | Puerto local | Ruta en Gateway |
@@ -41,6 +49,19 @@ cd pedidos-service
 Los tests de la capa **Controller** usan `@WebMvcTest` + `MockMvc` y los de la capa **Service** usan `@ExtendWith(MockitoExtension.class)` con `@Mock` / `@InjectMocks`.
 
 Para los tests, cada servicio tiene `src/test/resources/application.yml` que deshabilita el Config Server y Eureka, permitiendo que los tests corran sin infraestructura levantada.
+
+## Cobertura de pruebas (JaCoCo)
+
+Cada microservicio de negocio (carrito, categorias, clientes, inventario, marcas, pagos, pedidos, productos)
+tiene configurado el plugin `jacoco-maven-plugin` con una regla mínima de **80% de cobertura de líneas**.
+
+```bash
+cd productos-service
+./mvnw clean verify
+```
+
+Esto genera el reporte HTML en `target/site/jacoco/index.html` y falla el build (`mvn verify`) si la
+cobertura de líneas cae por debajo del 80% definido en el `pom.xml`.
 
 ## Stack
 

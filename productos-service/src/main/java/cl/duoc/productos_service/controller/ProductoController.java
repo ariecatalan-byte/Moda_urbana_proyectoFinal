@@ -2,6 +2,7 @@ package cl.duoc.productos_service.controller;
 
 import cl.duoc.productos_service.dto.ProductoDTO;
 import cl.duoc.productos_service.dto.ProductoDetalleDTO;
+import cl.duoc.productos_service.exception.ErrorResponse;
 import cl.duoc.productos_service.exception.ProductoNotFoundException;
 import cl.duoc.productos_service.model.Producto;
 import cl.duoc.productos_service.service.ProductoService;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,7 +60,7 @@ public class ProductoController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Producto guardar(@org.springframework.web.bind.annotation.RequestBody Producto producto) {
+    public Producto guardar(@Valid @org.springframework.web.bind.annotation.RequestBody Producto producto) {
         return service.guardar(producto);
     }
 
@@ -69,7 +71,9 @@ public class ProductoController {
             @ApiResponse(responseCode = "200", description = "Producto encontrado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductoDetalleDTO.class))),
-            @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)))
     })
     public ProductoDetalleDTO buscar(@Parameter(description = "Id del producto",example = "1") @PathVariable Long id) {
         ProductoDetalleDTO detalle = service.buscarConDetalle(id);

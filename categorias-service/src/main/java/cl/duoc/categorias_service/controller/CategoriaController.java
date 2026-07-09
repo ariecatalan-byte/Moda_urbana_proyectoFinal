@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -55,7 +56,7 @@ public class CategoriaController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Categoria guardar(@org.springframework.web.bind.annotation.RequestBody
+    public Categoria guardar(@Valid @org.springframework.web.bind.annotation.RequestBody
                               @io.swagger.v3.oas.annotations.parameters.RequestBody(
                                       description = "Categoría a crear",
                                       content = @Content(mediaType = "application/json", examples = @ExampleObject(
@@ -71,7 +72,7 @@ public class CategoriaController {
             @ApiResponse(responseCode = "404", description = "Categoría no encontrada", content = @Content)
     })
     public Categoria actualizar(@Parameter(description = "Id de la categoría") @PathVariable Long id,
-                                @RequestBody Categoria categoria) {
+                                @Valid @RequestBody Categoria categoria) {
         categoria.setId(id);
         return service.guardar(categoria);
     }

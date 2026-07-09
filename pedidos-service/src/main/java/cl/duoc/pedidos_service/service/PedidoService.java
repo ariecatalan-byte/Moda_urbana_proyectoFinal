@@ -44,6 +44,9 @@ public class PedidoService {
     /**
      * Retorna el detalle completo de un pedido, combinando los datos del pedido
      * con la información del cliente y del producto obtenidas mediante Feign Client.
+     * Si alguno de los servicios remotos (clientes-service o productos-service) no
+     * está disponible o responde con error/timeout, se informa un valor de fallback
+     * en vez de propagar la falla completa al llamador.
      *
      * @throws IllegalStateException si el pedido con el id dado no existe.
      */
@@ -54,8 +57,8 @@ public class PedidoService {
                 .orElseThrow(() -> new IllegalStateException(
                         "Pedido no encontrado con id: " + id));
 
-        Map<String, Object> cliente  = clienteClient.obtenerCliente(pedido.getClienteId());
-        Map<String, Object> producto = productoClient.obtenerProducto(pedido.getProductoId());
+        Map<String, Object> cliente = obtenerClienteSeguro(pedido.getClienteId());
+        Map<String, Object> producto = obtenerProductoSeguro(pedido.getProductoId());
 
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("pedido",   pedido);
@@ -63,5 +66,33 @@ public class PedidoService {
         respuesta.put("producto", producto);
 
         return respuesta;
+    }
+
+    // ── llamadas remotas con manejo de errores/timeout ──────────────────────────
+
+    private Map<String, Object> obtenerClienteSeguro(Long clienteId) {
+        try {
+            return clienteClient.obtenerCliente(clienteId);
+        } catch (Exception ex) {
+            // clientes-service no disponible, con timeout o el cliente no existe:
+            // se informa el error sin interrumpir la respuesta del pedido.
+            Map<String, Object> fallback = new HashMap<>();
+            fallback.put("error", "No se pudo obtener el cliente id " + clienteId
+                    + ": " + ex.getMessage());
+            return fallback;
+        }
+    }
+
+    private Map<String, Object> obtenerProductoSeguro(Long productoId) {
+        try {
+            return productoClient.obtenerProducto(productoId);
+        } catch (Exception ex) {
+            // productos-service no disponible, con timeout o el producto no existe:
+            // se informa el error sin interrumpir la respuesta del pedido.
+            Map<String, Object> fallback = new HashMap<>();
+            fallback.put("error", "No se pudo obtener el producto id " + productoId
+                    + ": " + ex.getMessage());
+            return fallback;
+        }
     }
 }

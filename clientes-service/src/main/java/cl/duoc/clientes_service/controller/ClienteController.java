@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,7 +54,7 @@ public class ClienteController {
                     ))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
     })
-    public Cliente guardar(@RequestBody Cliente cliente) {
+    public Cliente guardar(@Valid @RequestBody Cliente cliente) {
         return service.guardar(cliente);
     }
 
@@ -64,7 +65,7 @@ public class ClienteController {
             @ApiResponse(responseCode = "404", description = "Cliente no encontrado", content = @Content)
     })
     public Cliente actualizar(@Parameter(description = "Id del cliente") @PathVariable Long id,
-                              @RequestBody Cliente cliente) {
+                              @Valid @RequestBody Cliente cliente) {
         cliente.setId(id);
         return service.guardar(cliente);
     }

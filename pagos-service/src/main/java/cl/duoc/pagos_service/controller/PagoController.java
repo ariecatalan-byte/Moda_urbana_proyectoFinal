@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,7 +47,7 @@ public class PagoController {
             @ApiResponse(responseCode = "400", description = "Monto inválido o método de pago no permitido",
                     content = @Content)
     })
-    public ResponseEntity<?> guardar(@RequestBody Pago pago) {
+    public ResponseEntity<?> guardar(@Valid @RequestBody Pago pago) {
         try {
             return ResponseEntity.ok(service.guardar(pago));
         } catch (IllegalArgumentException e) {
